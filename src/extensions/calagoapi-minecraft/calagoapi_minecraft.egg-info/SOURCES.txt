@@ -9,7 +9,6 @@ calagoapi_minecraft/extension.py
 calagoapi_minecraft/manager.py
 calagoapi_minecraft/properties.py
 calagoapi_minecraft/server.py
-calagoapi_minecraft/versions.py
 calagoapi_minecraft.egg-info/PKG-INFO
 calagoapi_minecraft.egg-info/SOURCES.txt
 calagoapi_minecraft.egg-info/dependency_links.txt
@@ -19,4 +18,3 @@ calagoapi_minecraft.egg-info/top_level.txt
 tests/test_minecraft_examples.py
 tests/test_minecraft_extension.py
 tests/test_minecraft_server.py
-tests/test_minecraft_versions.py
