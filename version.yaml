@@ -1,7 +1,5 @@
 run: true
-version: '2-dev.2'
+version: '2-dev.3'
 description: |
-  Dev 1:
-  - Full rewrite
-  Dev 2:
-  - Fix panel API file clamping
+  - Updated documentation
+  - Uploaded new OpenAPI file (`openapi-new.json`)

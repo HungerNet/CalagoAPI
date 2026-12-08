@@ -31,14 +31,13 @@ Start here if you are new: [tutorials/](tutorials/README.md), 15 tutorials in th
 - [calagoapi-minecraft](../src/extensions/calagoapi-minecraft/README.md): `MinecraftServer`,
   HungerBridge (via HungerBridgePy), bridge installs from Modrinth
 
-## Migration and design
+## Migration and architecture
 
 - [Migrating calagoapi-minecraft 1.x to 2.0](migrating-minecraft-2.0.md)
 
 - [Migrating to 2.0](migrating-to-2.0.md): every rename and move of the 2.0 rewrite
 - [Migrating from HungerLib](migrating-from-hungerlib.md)
 - [Architecture](architecture.md): for contributors, including the test suite
-- [Design: the extension system](design/extension-system.md); the 2.0 rewrite: [PLAN.md](../PLAN.md)
 
 Runnable examples: [examples/](../examples/README.md).
 

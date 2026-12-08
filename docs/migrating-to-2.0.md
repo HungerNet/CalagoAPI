@@ -2,8 +2,7 @@
 
 CalagoAPI 2.0 makes the core package game-agnostic and moves every Minecraft feature into
 one extension package, `calagoapi-minecraft`. It is a breaking release: 1.x shims were
-removed instead of deprecated. This page lists every change. The full inventory and the
-reasoning are in [PLAN.md](../PLAN.md#11-method-inventory).
+removed instead of deprecated. This page lists the public API changes.
 
 ## Install
 

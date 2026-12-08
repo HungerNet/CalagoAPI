@@ -256,5 +256,5 @@ All derive from `ExtensionError`, a `CalagoAPIError`.
 | `migratedTo(extension_id, package)` | hand a built-in over to an extension |
 | `Extension`, `ExtensionMetadata`, `Alias`, `Dependency` | definitions |
 
-The design (registry, ownership model, alternatives considered) is recorded in
-[design/extension-system.md](design/extension-system.md).
+The registry validates dependencies and conflicts, tracks attribute ownership, and
+removes registrations cleanly when an extension is disabled.

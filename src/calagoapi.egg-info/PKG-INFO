@@ -213,7 +213,7 @@ except CalagoAPIError as e:
 - **[Tutorials](docs/tutorials/README.md)**: 15 tutorials in three tracks (core SDK, extensions, Minecraft)
 - **[Reference guides](docs/README.md)**: one page per area, plus [Extensions](docs/extensions.md)
 - [Migrating to 2.0](docs/migrating-to-2.0.md), [Migrating from HungerLib](docs/migrating-from-hungerlib.md)
-- [Architecture](docs/architecture.md) (contributors), [PLAN.md](PLAN.md) (the 2.0 design record)
+- [Architecture](docs/architecture.md) (contributors)
 - Examples: [examples/](examples/README.md)
 
 Every public class and method has a docstring with parameters and an example, so

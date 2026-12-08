@@ -1,5 +1,5 @@
 '''
-Architecture rules for the core package (see PLAN.md, "Dependency architecture"):
+Architecture rules for the core package:
 
 - calagoapi is game-agnostic: no module imports HungerBridge, HungerBridgePy or a game
   extension, and no core source mentions a specific game.

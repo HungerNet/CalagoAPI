@@ -1,7 +1,6 @@
 # Architecture
 
-This page is for contributors. The reasoning behind the 2.0 layout is in
-[PLAN.md](../PLAN.md); the extension system's design in [design/extension-system.md](design/extension-system.md).
+This page is for contributors. It describes the current package layout and extension architecture.
 
 ## Repositories and packages
 
