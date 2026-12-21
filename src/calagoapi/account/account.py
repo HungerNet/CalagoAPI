@@ -1,6 +1,6 @@
 import os
 
-from calagoapi.account.models import ApiKey, SshKey, SecurityKey, Session, OAuthLink, CommandSnippet
+from calagoapi.account.models import ApiKey, SshKey, SecurityKey, Session, OAuthLink, CommandSnippet, eggsMatcher
 from calagoapi.users.activity import Activity
 from calagoapi.utils.model import idOf
 
@@ -94,7 +94,12 @@ class Account:
         return self.update(language=language)
 
     def changeEmail(self, email: str, password: str) -> dict:
-        '''Starts an email change. The new address must be verified.'''
+        '''
+        Starts an email change. The new address must be verified.
+
+        Calagopus newer than 1.2.11 only allows this from a login session, so with an API
+        key the panel refuses it (PermissionDeniedError).
+        '''
         return self.api.changeEmail(email, password)
 
     def resendVerificationEmail(self) -> dict:
@@ -102,11 +107,21 @@ class Account:
         return self.api.resendVerification()
 
     def changePassword(self, password: str, new_password: str) -> None:
-        '''Changes the password.'''
+        '''
+        Changes the password.
+
+        Calagopus newer than 1.2.11 only allows this from a login session, so with an API
+        key the panel refuses it (PermissionDeniedError).
+        '''
         return self.api.changePassword(password, new_password)
 
     def setPasswordLogin(self, enabled: bool, password: str) -> None:
-        '''Allows or forbids logging in with a password (for OAuth/passkey-only accounts).'''
+        '''
+        Allows or forbids logging in with a password (for OAuth/passkey-only accounts).
+
+        Calagopus newer than 1.2.11 only allows this from a login session, so with an API
+        key the panel refuses it (PermissionDeniedError).
+        '''
         return self.api.setPasswordLogin(not enabled, password)
 
     def setAvatar(self, image, content_type: str = 'image/png') -> str:
@@ -158,19 +173,39 @@ class Account:
         return self.api.twoFactorSetup()
 
     def enableTwoFactor(self, code: str, password: str) -> list:
-        '''Enables TOTP two-factor. Returns recovery codes.'''
+        '''
+        Enables TOTP two-factor. Returns recovery codes.
+
+        Calagopus newer than 1.2.11 only allows this from a login session, so with an API
+        key the panel refuses it (PermissionDeniedError).
+        '''
         return self.api.enableTwoFactor(code, password)
 
     def disableTwoFactor(self, code: str, password: str) -> None:
-        '''Disables TOTP two-factor.'''
+        '''
+        Disables TOTP two-factor.
+
+        Calagopus newer than 1.2.11 only allows this from a login session, so with an API
+        key the panel refuses it (PermissionDeniedError).
+        '''
         return self.api.disableTwoFactor(code, password)
 
     def enableEmailTwoFactor(self, password: str) -> list:
-        '''Enables email two-factor. Returns recovery codes.'''
+        '''
+        Enables email two-factor. Returns recovery codes.
+
+        Calagopus newer than 1.2.11 only allows this from a login session, so with an API
+        key the panel refuses it (PermissionDeniedError).
+        '''
         return self.api.enableEmailTwoFactor(password)
 
     def disableEmailTwoFactor(self, password: str) -> None:
-        '''Disables email two-factor.'''
+        '''
+        Disables email two-factor.
+
+        Calagopus newer than 1.2.11 only allows this from a login session, so with an API
+        key the panel refuses it (PermissionDeniedError).
+        '''
         return self.api.disableEmailTwoFactor(password)
 
     # api keys
@@ -236,6 +271,9 @@ class Account:
         '''
         Starts registering a security key.
 
+        Calagopus newer than 1.2.11 only allows this from a login session, so with an API
+        key the panel refuses it (PermissionDeniedError).
+
         Returns:
             dict with the pending `security_key` and WebAuthn `options` to pass to the authenticator.
             Finish with `finishSecurityKeyRegistration()`.
@@ -248,7 +286,12 @@ class Account:
         return self.api.challengeSecurityKey(key_id, public_key_credential)
 
     def deleteSecurityKey(self, security_key, password: str = None) -> None:
-        '''Deletes a security key.'''
+        '''
+        Deletes a security key.
+
+        Calagopus newer than 1.2.11 only allows this from a login session, so with an API
+        key the panel refuses it (PermissionDeniedError).
+        '''
         return self.api.deleteSecurityKey(idOf(security_key), password)
 
     # sessions
@@ -270,7 +313,12 @@ class Account:
         return OAuthLink(self.panel, self.api.oauthLink(oauth_link_id))
 
     def unlinkOAuth(self, oauth_link) -> None:
-        '''Removes a linked external account.'''
+        '''
+        Removes a linked external account.
+
+        Calagopus newer than 1.2.11 only allows this from a login session, so with an API
+        key the panel refuses it (PermissionDeniedError).
+        '''
         return self.api.deleteOauthLink(idOf(oauth_link))
 
     # command snippets
@@ -278,14 +326,16 @@ class Account:
         '''Lists saved command snippets.'''
         return self.api.commandSnippets(search, page, per_page).map(lambda data: CommandSnippet(self.panel, data))
 
-    def createCommandSnippet(self, name: str, command: str, eggs: list = None) -> CommandSnippet:
+    def createCommandSnippet(self, name: str, command: str, eggs: list = None, matcher: dict = None) -> CommandSnippet:
         '''
         Saves a console command.
 
         Args:
-            eggs: Eggs (UUIDs) the snippet is shown for. All when empty.
+            eggs: Eggs (objects or UUIDs) the snippet is shown for. All when empty.
+            matcher: A full matcher instead of `eggs`, e.g. every egg but one:
+                {'type': 'not', 'matcher': {'type': 'eggs', 'eggs': [egg_uuid]}}. See CommandSnippet.getMatcher().
         '''
-        return CommandSnippet(self.panel, self.api.createCommandSnippet(name, command, [idOf(e) for e in eggs or []]))
+        return CommandSnippet(self.panel, self.api.createCommandSnippet(name, command, matcher or eggsMatcher(eggs)))
 
     def deleteCommandSnippet(self, snippet) -> None:
         '''Deletes a command snippet.'''

@@ -37,8 +37,9 @@ class Activity(Model):
         return self.data.get('data')
 
     def isApi(self) -> bool:
-        '''Returns True if the event was caused through the API.'''
-        return bool(self.data.get('is_api'))
+        '''Returns True if the event was caused through the API (with an API key).'''
+        # older panels send an is_api flag instead of the key
+        return bool(self.data.get('api_key') or self.data.get('admin_api_key') or self.data.get('is_api'))
 
     def isSchedule(self) -> bool:
         '''Returns True if the event was caused by a schedule.'''

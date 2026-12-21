@@ -1,4 +1,18 @@
-from calagoapi.utils.model import Model
+from calagoapi.utils.model import Model, idOf
+
+
+def eggsMatcher(eggs: list = None) -> dict:
+    '''
+    Returns the command snippet matcher for a list of eggs (objects or UUIDs).
+
+    An empty list matches every egg, like snippets without eggs before Calagopus 1.2.10.
+
+    Example:
+        eggsMatcher([egg])  # {'type': 'eggs', 'eggs': ['...']}
+        eggsMatcher()       # {'type': 'all'}
+    '''
+    eggs = [idOf(egg) for egg in eggs or []]
+    return {'type': 'eggs', 'eggs': eggs} if eggs else {'type': 'all'}
 
 
 class ApiKey(Model):
@@ -131,7 +145,12 @@ class SecurityKey(Model):
         return self._update({'name': name})
 
     def delete(self, password: str = None) -> None:
-        '''Deletes the key.'''
+        '''
+        Deletes the key.
+
+        Calagopus newer than 1.2.11 only allows this from a login session, so with an API
+        key the panel refuses it (PermissionDeniedError).
+        '''
         return self.panel.api.account.deleteSecurityKey(self.getUUID(), password)
 
 
@@ -179,13 +198,18 @@ class OAuthLink(Model):
         return self.data.get('last_used')
 
     def delete(self) -> None:
-        '''Unlinks the account.'''
+        '''
+        Unlinks the account.
+
+        Calagopus newer than 1.2.11 only allows this from a login session, so with an API
+        key the panel refuses it (PermissionDeniedError).
+        '''
         return self.panel.api.account.deleteOauthLink(self.getUUID())
 
 
 class CommandSnippet(Model):
     '''
-    A saved console command, shown on matching servers.
+    A saved console command, shown on the servers its matcher selects.
 
     Example:
         snippet = panel.account.createCommandSnippet('Day', 'time set day')
@@ -198,15 +222,45 @@ class CommandSnippet(Model):
         '''Returns the command.'''
         return self.data.get('command')
 
-    def getEggs(self) -> list:
-        '''Returns the eggs the snippet applies to. Empty means all.'''
-        return self.data.get('eggs', [])
+    def getMatcher(self) -> dict:
+        '''
+        Returns which servers the snippet is shown on, by their egg.
 
-    def update(self, name: str = None, command: str = None, eggs: list = None) -> 'CommandSnippet':
-        '''Changes the snippet.'''
+        One of {'type': 'all'}, {'type': 'never'}, {'type': 'eggs', 'eggs': [...]},
+        {'type': 'not', 'matcher': {...}}, {'type': 'and', 'matchers': [...]} and
+        {'type': 'or', 'matchers': [...]}.
+        '''
+        return self.data.get('matcher')
+
+    def getEggs(self) -> list:
+        '''
+        Returns the eggs the snippet applies to. Empty means all.
+
+        None when the matcher is not a plain list of eggs (never, not, and, or): see getMatcher().
+        '''
+        matcher = self.data.get('matcher')
+        if matcher is None:
+            # panels before 1.2.10 send the egg list itself
+            return self.data.get('eggs', [])
+        if matcher.get('type') == 'all':
+            return []
+        if matcher.get('type') == 'eggs':
+            return matcher.get('eggs', [])
+        return None
+
+    def update(self, name: str = None, command: str = None, eggs: list = None, matcher: dict = None) -> 'CommandSnippet':
+        '''
+        Changes the snippet.
+
+        Args:
+            eggs: Eggs (objects or UUIDs) to show it for, every egg when empty.
+            matcher: A full matcher instead of `eggs`, see getMatcher().
+        '''
         name = name or self.getName()
-        self.panel.api.account.updateCommandSnippet(self.getUUID(), name, command, eggs)
-        return self._update({'name': name, 'command': command, 'eggs': eggs})
+        if matcher is None and eggs is not None:
+            matcher = eggsMatcher(eggs)
+        self.panel.api.account.updateCommandSnippet(self.getUUID(), name, command, matcher)
+        return self._update({'name': name, 'command': command, 'matcher': matcher})
 
     def duplicate(self, name: str) -> 'CommandSnippet':
         '''Copies the snippet.'''

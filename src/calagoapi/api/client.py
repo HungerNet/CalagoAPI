@@ -28,6 +28,14 @@ ERRORS = {
     429: RateLimitError,
 }
 
+# panel refusals that need more context than Calagopus' own message, by that message
+HINTS = {
+    'this action can only be performed from a session':
+        'Calagopus only allows this from a login session, not with an API key',
+    'reauthentication required':
+        'Calagopus wants the password confirmed again first (re-authentication), which CalagoAPI does not support',
+}
+
 
 def segment(value):
     '''Encodes a free-text value (file name, identifier, ...) for use as one URL path segment'''
@@ -163,6 +171,9 @@ class Client:
             pass
 
         message = '; '.join(str(e) for e in errors) or r.text.strip() or r.reason
+        hints = [HINTS[str(e)] for e in errors if str(e) in HINTS]
+        if hints:
+            message += f' ({"; ".join(hints)})'
         message = f'{r.status_code} {r.request.method} {r.request.path_url}: {message}'
 
         if r.status_code == 429:

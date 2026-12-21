@@ -38416,20 +38416,15 @@
                 "type": "object",
                 "required": [
                   "name",
-                  "eggs",
+                  "matcher",
                   "command"
                 ],
                 "properties": {
                   "name": {
                     "$ref": "#/components/schemas/CompactString"
                   },
-                  "eggs": {
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "format": "uuid",
-                      "maxLength": 100
-                    }
+                  "matcher": {
+                    "$ref": "#/components/schemas/UserCommandSnippetMatcher"
                   },
                   "command": {
                     "$ref": "#/components/schemas/CompactString"
@@ -38536,16 +38531,15 @@
                     "maxLength": 31,
                     "minLength": 1
                   },
-                  "eggs": {
-                    "type": [
-                      "array",
-                      "null"
-                    ],
-                    "items": {
-                      "type": "string",
-                      "format": "uuid",
-                      "maxLength": 100
-                    }
+                  "matcher": {
+                    "oneOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "$ref": "#/components/schemas/UserCommandSnippetMatcher"
+                      }
+                    ]
                   },
                   "command": {
                     "oneOf": [
@@ -69201,7 +69195,7 @@
         "required": [
           "uuid",
           "name",
-          "eggs",
+          "matcher",
           "command",
           "created"
         ],
@@ -69213,12 +69207,8 @@
           "name": {
             "$ref": "#/components/schemas/CompactString"
           },
-          "eggs": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            }
+          "matcher": {
+            "$ref": "#/components/schemas/UserCommandSnippetMatcher"
           },
           "command": {
             "$ref": "#/components/schemas/CompactString"
@@ -76394,6 +76384,121 @@
             "format": "date-time"
           }
         }
+      },
+      "UserCommandSnippetMatcher": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "never"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "all"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "matchers",
+              "type"
+            ],
+            "properties": {
+              "matchers": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/UserCommandSnippetMatcher"
+                }
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "and"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "matchers",
+              "type"
+            ],
+            "properties": {
+              "matchers": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/UserCommandSnippetMatcher"
+                }
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "or"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "matcher",
+              "type"
+            ],
+            "properties": {
+              "matcher": {
+                "$ref": "#/components/schemas/UserCommandSnippetMatcher"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "not"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "eggs",
+              "type"
+            ],
+            "properties": {
+              "eggs": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid",
+                  "maxLength": 100
+                }
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "eggs"
+                ]
+              }
+            }
+          }
+        ]
       },
       "VersionHistoryEntry": {
         "type": "object",

@@ -2,8 +2,10 @@
 import pytest
 
 from calagoapi import Page, convert, formatBytes, formatDuration, triggers, actions, variable
+from calagoapi.account.models import CommandSnippet, eggsMatcher
 from calagoapi.api.client import clean, segment
 from calagoapi.files import splitPath, joinPath
+from calagoapi.users.activity import Activity
 from calagoapi.utils.model import Model, idOf
 
 
@@ -48,3 +50,26 @@ def test_builders_accept_variable_names():
     assert triggers.consoleLine('x', output_into=variable('line'))['output_into'] == {'variable': 'line'}
     assert actions.matchRegex('a', '(.)', ['x', None])['output_into'] == [{'variable': 'x'}, None]
     assert actions.renameFiles('/', [('a', 'b')])['files'] == [{'from': 'a', 'to': 'b'}]
+
+
+def test_eggs_matcher():
+    # an empty egg list meant every egg before matchers, the panel migrated it the same way
+    assert eggsMatcher() == eggsMatcher([]) == {'type': 'all'}
+    assert eggsMatcher([Model(None, {'uuid': 'e1'}), 'e2']) == {'type': 'eggs', 'eggs': ['e1', 'e2']}
+
+
+def test_command_snippet_eggs():
+    eggs = lambda data: CommandSnippet(None, data).getEggs()
+    assert eggs({'matcher': {'type': 'all'}}) == []
+    assert eggs({'matcher': {'type': 'eggs', 'eggs': ['e1']}}) == ['e1']
+    assert eggs({'matcher': {'type': 'never'}}) is None
+    assert eggs({'matcher': {'type': 'not', 'matcher': {'type': 'eggs', 'eggs': ['e1']}}}) is None
+    assert eggs({'eggs': ['e1']}) == ['e1']    # panels before matchers
+
+
+def test_activity_is_api():
+    is_api = lambda data: Activity(None, data).isApi()
+    assert is_api({'api_key': {'uuid': 'k1', 'name': 'bot'}})
+    assert is_api({'api_key': None, 'admin_api_key': {'uuid': 'k1', 'name': 'bot'}})
+    assert not is_api({'api_key': None, 'admin_api_key': None})
+    assert is_api({'is_api': True}) and not is_api({'is_api': False})    # older panels

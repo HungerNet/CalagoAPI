@@ -1,11 +1,11 @@
-'''Retries, context managers and the async wrapper.'''
+'''Retries, error messages, context managers and the async wrapper.'''
 import asyncio
 
 import pytest
 import requests
 
 import calagoapi.api.client as client_module
-from calagoapi import Panel, AsyncPanel, RateLimitError, ServerError, PanelConnectionError, Backup, Page
+from calagoapi import Panel, AsyncPanel, RateLimitError, ServerError, PanelConnectionError, PermissionDeniedError, Backup, Page
 from contract import BASE, UUID, FakeResponse
 
 
@@ -87,6 +87,18 @@ def test_retries_can_be_disabled(monkeypatch, sleeps):
     with pytest.raises(RateLimitError):
         Panel(BASE, 'key', max_retries=0).api.account.get()
     assert script.calls == 1
+
+
+@pytest.mark.parametrize('refusal, hint', [
+    ('this action can only be performed from a session', 'not with an API key'),
+    ('reauthentication required', 'CalagoAPI does not support'),
+])
+def test_session_only_refusals_are_explained(monkeypatch, refusal, hint):
+    response = lambda session, method, url, **kwargs: FakeResponse(403, {'errors': [refusal]}, method=method, path=url)
+    monkeypatch.setattr(requests.Session, 'request', response)
+    with pytest.raises(PermissionDeniedError) as error:
+        Panel(BASE, 'key').account.changePassword('old', 'new')
+    assert refusal in str(error.value) and hint in str(error.value)
 
 
 def test_panel_context_manager(panel):

@@ -13,8 +13,6 @@ account.isEmailVerified()
 
 account.setName('Alex', 'Rivera')
 account.setLanguage('de')
-account.changePassword('old', 'new')
-account.changeEmail('new@example.com', password='...')
 account.setAvatar('avatar.png')
 account.removeAvatar()
 
@@ -22,6 +20,23 @@ account.getActivity(page=1, per_page=20)
 account.getSettings()
 account.updateSettings({...})
 account.refresh()
+```
+
+### Actions that need a login session
+
+Calagopus newer than 1.2.11 only allows these from a login session that recently confirmed
+its password, never with an API key:
+
+- changing the password or email, and turning password login on or off
+- adding or removing security keys, and turning two-factor (TOTP or email) on or off
+- unlinking OAuth accounts
+
+With an API key the panel refuses them and CalagoAPI raises `PermissionDeniedError`, so do
+them in the panel website. Older panels accept them with an API key and your current password:
+
+```python
+account.changePassword('old', 'new')
+account.changeEmail('new@example.com', password='...')
 ```
 
 ### Permissions
@@ -67,7 +82,9 @@ for key in panel.account.getSshKeys():
 
 ## Security keys (passkeys)
 
-Registration needs a WebAuthn-capable client, so CalagoAPI exposes both halves:
+Registration needs a WebAuthn-capable client, so CalagoAPI exposes both halves. Registering
+and deleting keys needs a login session on Calagopus newer than 1.2.11
+([details](#actions-that-need-a-login-session)).
 
 ```python
 pending = panel.account.startSecurityKeyRegistration('YubiKey', password='...')
@@ -78,6 +95,9 @@ panel.account.getSecurityKeys()
 ```
 
 ## Two-factor authentication
+
+Turning two-factor on or off needs a login session on Calagopus newer than 1.2.11
+([details](#actions-that-need-a-login-session)).
 
 ```python
 setup = panel.account.getTwoFactorSetup()      # {'secret': ..., 'otp_url': ...}
@@ -100,10 +120,17 @@ for link in panel.account.getOAuthLinks():
 
 ## Command snippets
 
-Saved console commands shown on matching servers.
+Saved console commands, shown on the servers whose egg the snippet's matcher selects
+(Calagopus 1.2.10 and newer).
 
 ```python
-snippet = panel.account.createCommandSnippet('Day', 'time set day')
+snippet = panel.account.createCommandSnippet('Day', 'time set day')              # every egg
+snippet = panel.account.createCommandSnippet('Day', 'time set day', eggs=[egg])  # only these eggs
+snippet = panel.account.createCommandSnippet('Day', 'time set day', matcher={    # every egg but one
+    'type': 'not', 'matcher': {'type': 'eggs', 'eggs': [egg_uuid]},
+})
+snippet.getMatcher()       # {'type': 'all'}, {'type': 'eggs', 'eggs': [...]}, ...
+snippet.update(eggs=[])    # back to every egg
 snippet.runOn(server)
 panel.account.getCommandSnippets()
 panel.servers.getCommandSnippets(egg)      # snippets for one egg

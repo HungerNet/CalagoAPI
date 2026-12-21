@@ -174,18 +174,18 @@ class AccountAPI:
     def commandSnippets(self, search=None, page=None, per_page=None):
         return self.client.list(self._path('/command-snippets'), 'command_snippets', {'search': search}, page, per_page)
 
-    def createCommandSnippet(self, name, command, eggs=None):
+    def createCommandSnippet(self, name, command, matcher):
         return self.client.post(self._path('/command-snippets'), json={
             'name': name,
             'command': command,
-            'eggs': eggs or [],
+            'matcher': matcher,
         })['command_snippet']
 
-    def updateCommandSnippet(self, snippet_id, name, command=None, eggs=None):
+    def updateCommandSnippet(self, snippet_id, name, command=None, matcher=None):
         return self.client.patch(self._path(f'/command-snippets/{snippet_id}'), json={
             'name': name,
             'command': command,
-            'eggs': eggs,
+            'matcher': matcher,
         })
 
     def deleteCommandSnippet(self, snippet_id):

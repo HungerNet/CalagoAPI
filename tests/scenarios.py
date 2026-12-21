@@ -127,6 +127,15 @@ def scenarioNetwork(panel):
     server.tunnel.disconnect(server, incoming=True)
 
 
+def scenarioCommandSnippets(panel):
+    # eggs are shorthand for an eggs matcher, an empty list matches every egg
+    snippet = panel.account.createCommandSnippet('Day', 'time set day', eggs=[UUID])
+    snippet.update(eggs=[])
+    assert snippet.getMatcher() == {'type': 'all'} and snippet.getEggs() == []
+    snippet.update(matcher={'type': 'not', 'matcher': {'type': 'eggs', 'eggs': [UUID]}})
+    assert snippet.getEggs() is None
+
+
 def scenarioAuth(panel):
     panel.auth.getSecurityKeyOptions('steve')
     panel.auth.getSecurityKeyOptions()
@@ -169,6 +178,7 @@ SCENARIOS = [
     scenarioSchedules,
     scenarioDatabases,
     scenarioNetwork,
+    scenarioCommandSnippets,
     scenarioAuth,
     scenarioAdmin,
 ]
