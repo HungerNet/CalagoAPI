@@ -14,6 +14,9 @@ file = server.files.getFile('/server.properties')
 server.files.exists('/world')
 ```
 
+`listFiles()` returns every entry. Pass `page` (and optionally `per_page`, at most
+100) to fetch a single page: `server.files.listFiles('/plugins', page=1, per_page=50)`.
+
 `File` objects:
 
 | Getters | State checks | Actions |

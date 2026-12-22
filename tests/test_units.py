@@ -4,6 +4,7 @@ import pytest
 from calagoapi import Page, convert, formatBytes, formatDuration, triggers, actions, variable
 from calagoapi.account.models import CommandSnippet, eggsMatcher
 from calagoapi.api.client import clean, segment
+from calagoapi.api.files import FilesAPI
 from calagoapi.files import splitPath, joinPath
 from calagoapi.users.activity import Activity
 from calagoapi.utils.model import Model, idOf
@@ -14,6 +15,22 @@ def test_page():
     assert len(page) == 2 and page.getPageCount() == 3 and page.hasNextPage()
     doubled = page.map(lambda x: x * 2)
     assert list(doubled) == [2, 4] and doubled.getTotal() == 5
+
+
+@pytest.mark.parametrize('per_page', [None, 30, 500])
+def test_list_files_stays_within_panel_page_limit(per_page):
+    # the panel answers 400 "per_page: greater than 100" above 100 (issue #1)
+    names = [f'file{i}' for i in range(250)]
+
+    class Client:
+        def get(self, path, params):
+            size = params['per_page']
+            assert size <= 100
+            start = (params['page'] - 1) * size
+            return {'entries': {'data': names[start:start + size], 'total': len(names), 'page': params['page'], 'per_page': size}}
+
+    _, entries = FilesAPI(Client()).list('server', '/', per_page=per_page)
+    assert list(entries) == names
 
 
 def test_id_of():

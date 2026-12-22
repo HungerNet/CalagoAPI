@@ -37,7 +37,7 @@ class FileManager:
             directory: Directory to list, defaults to the server root.
             sort: Optional Calagopus sorting mode.
             page: Only fetch this page. By default every entry is returned.
-            per_page: Page size.
+            per_page: Page size, defaults to 100. The panel rejects anything above 100.
 
         Returns:
             A Page (list) of File objects.
