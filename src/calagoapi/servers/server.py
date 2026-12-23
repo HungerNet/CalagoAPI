@@ -653,9 +653,9 @@ class Server(Model):
         '''Uploads a file. See `server.files.uploadFile()`.'''
         return self.files.uploadFile(directory, file_data, name)
 
-    def deleteFiles(self, root: str, files: list) -> None:
+    def deleteFiles(self, root: str, files: list, permanent: bool = None) -> dict:
         '''Deletes files from a directory. See `server.files.deleteFiles()`.'''
-        return self.files.deleteFiles(root, files)
+        return self.files.deleteFiles(root, files, permanent)
 
     def renameFiles(self, root: str, files: list) -> None:
         '''Renames files. See `server.files.renameFiles()`.'''

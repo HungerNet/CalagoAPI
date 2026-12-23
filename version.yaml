@@ -1,7 +1,6 @@
 run: true
-version: '2-alpha.1'
+version: '2-alpha.2'
 description: |
-  - Command snippets use the panel's matcher (eggs still work as shorthand)
-  - Activity.isApi() reads the api_key / admin_api_key objects
-  - Explain panel refusals for actions that need a login session
-  - openapi.json: snippet schemas from a newer panel export
+  - deleteFiles() and deleteFile() take permanent=True to skip the trash of newer panels, and return the panel's answer
+  - OAuth createMapping() and updateMapping() take a name
+  - openapi.json: complete export of a newer panel

@@ -33,6 +33,17 @@ def test_list_files_stays_within_panel_page_limit(per_page):
     assert list(entries) == names
 
 
+@pytest.mark.parametrize('permanent, sent', [(None, {}), (True, {'permanent': True}), (False, {'permanent': False})])
+def test_delete_only_mentions_the_trash_when_asked(permanent, sent):
+    class Client:
+        def post(self, path, json=None):
+            self.body = clean(json)
+
+    client = Client()
+    FilesAPI(client).delete('server', '/logs', ['old.log'], permanent)
+    assert client.body == {'root': '/logs', 'files': ['old.log'], **sent}
+
+
 def test_id_of():
     assert idOf('abc') == 'abc'
     assert idOf(Model(None, {'uuid': 'u1'})) == 'u1'

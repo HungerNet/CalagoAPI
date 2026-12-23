@@ -27,7 +27,6 @@ permissions:
 
 jobs:
   tests:
-    if: ${{ !contains(github.event.head_commit.message, 'Merge pull request') }}
     uses: ./.github/workflows/tests.yml
 
   packages:
@@ -85,13 +84,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install yq
-        run: |
-          curl -sL https://github.com/mikefarah/yq/releases/latest/download/yq_linux_amd64 \
-            -o /usr/local/bin/yq
-          chmod +x /usr/local/bin/yq
-
       - name: Parse version.yaml
+        # yq is preinstalled on ubuntu-latest
         run: |
           VERSION=$(yq '.version' version.yaml)
           echo "RUN=$(yq '.run' version.yaml)" >> $GITHUB_ENV

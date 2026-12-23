@@ -64,6 +64,7 @@ server.files.copyFile('/config.yml', '/config.backup.yml')
 server.files.copyFiles('/', [('a.txt', 'b.txt')])
 server.files.deleteFile('/world/session.lock')
 server.files.deleteFiles('/logs', ['old.log', 'older.log'])
+server.files.deleteFiles('/logs', ['old.log'], permanent=True)       # skip the trash (newer panels)
 server.files.chmodFile('/start.sh', '755')
 server.files.createSymlink('/latest.log', '/logs/latest.log')
 ```

@@ -1,3 +1,0 @@
-calagoapi>=2.0.dev1
-hungerbridge>=2.0.dev1
-requests

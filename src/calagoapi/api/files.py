@@ -132,8 +132,8 @@ class FilesAPI:
         return self.client.post(self._path(server_id, 'pull/query'), json={'url': url})['query_result']
 
     # management
-    def delete(self, server_id, root, files):
-        return self.client.post(self._path(server_id, 'delete'), json={'root': root, 'files': files})
+    def delete(self, server_id, root, files, permanent=None):
+        return self.client.post(self._path(server_id, 'delete'), json={'root': root, 'files': files, 'permanent': permanent})
 
     def rename(self, server_id, root, files):
         '''`files` is a list of {'from': ..., 'to': ...}'''

@@ -520,13 +520,13 @@ class OAuthProvider(AdminResource):
         '''Returns rules that map OAuth claims to roles/permissions.'''
         return self._mappings().list(page=page, per_page=per_page)
 
-    def createMapping(self, matcher: dict, mapping: dict) -> dict:
-        '''Adds a claim mapping rule.'''
-        return self._mappings().create(matcher=matcher, mapping=mapping)
+    def createMapping(self, matcher: dict, mapping: dict, name: str = None) -> dict:
+        '''Adds a claim mapping rule. Newer panels can give it a name.'''
+        return self._mappings().create(matcher=matcher, mapping=mapping, name=name)
 
-    def updateMapping(self, mapping_id: str, matcher: dict = None, mapping: dict = None) -> None:
+    def updateMapping(self, mapping_id: str, matcher: dict = None, mapping: dict = None, name: str = None) -> None:
         '''Changes a claim mapping rule.'''
-        return self._mappings().update(mapping_id, matcher=matcher, mapping=mapping)
+        return self._mappings().update(mapping_id, matcher=matcher, mapping=mapping, name=name)
 
     def deleteMapping(self, mapping_id: str) -> None:
         '''Deletes a claim mapping rule.'''

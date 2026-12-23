@@ -264,24 +264,32 @@ class FileManager:
         return self.api.queryPull(self.server_id, url)
 
     # management
-    def deleteFiles(self, root: str, files: list) -> None:
+    def deleteFiles(self, root: str, files: list, permanent: bool = None) -> dict:
         '''
         Deletes several files from one directory.
+
+        Args:
+            root: Directory the names are relative to.
+            files: Names to delete.
+            permanent: True skips the server's trash, on panels that have one.
+
+        Returns the panel's answer: how many were `deleted` and, on panels with a trash,
+        the `entries` that were moved there.
 
         Example:
             server.files.deleteFiles('/logs', ['old.log', 'older.log'])
         '''
-        return self.api.delete(self.server_id, root, files)
+        return self.api.delete(self.server_id, root, files, permanent)
 
-    def deleteFile(self, path: str) -> None:
+    def deleteFile(self, path: str, permanent: bool = None) -> dict:
         '''
-        Deletes a single file or directory.
+        Deletes a single file or directory. See deleteFiles().
 
         Example:
             server.files.deleteFile('/world/session.lock')
         '''
         directory, name = splitPath(path)
-        return self.api.delete(self.server_id, directory, [name])
+        return self.api.delete(self.server_id, directory, [name], permanent)
 
     def renameFiles(self, root: str, files: list) -> None:
         '''

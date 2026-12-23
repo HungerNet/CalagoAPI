@@ -150,7 +150,9 @@ Everything runs offline:
   with a canonicalizer written independently of HungerBridgePy, streams SSE, redeems
   pickups and serves a fake GitHub releases API. It also runs `examples/minecraft/`.
 
-After a Calagopus update: replace `openapi.json`, run `pytest`, then fix whatever it lists.
+After a Calagopus update: replace `openapi.json` (without the paths of third-party panel
+extensions), run `pytest`, then fix whatever it lists. New endpoints that have to wait go into
+`NOT_WRAPPED_YET` in `test_contract.py`.
 
 ## Conventions worth knowing
 

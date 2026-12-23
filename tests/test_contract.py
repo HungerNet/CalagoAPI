@@ -34,6 +34,59 @@ NOT_WRAPPED = {
     ('GET', '/api/auth/oauth/redirect/{oauth_provider}'),
 }
 
+# endpoints of newer panels that CalagoAPI does not offer yet: remove a line when adding its method
+NOT_WRAPPED_YET = {
+    ('POST', '/api/admin/backup-configurations/{backup_configuration}/backups/retry-failed-deletions'),
+    ('GET', '/api/admin/backup-configurations/{backup_configuration}/database-agent-hosts'),
+    ('POST', '/api/admin/database-agent-hosts/{database_agent_host}/backups/retry-failed-deletions'),
+    ('GET', '/api/admin/database-agent-hosts/{database_agent_host}/upgrade'),
+    ('POST', '/api/admin/database-agent-hosts/{database_agent_host}/upgrade'),
+    ('GET', '/api/admin/database-hosts/counts'),
+    ('GET', '/api/admin/database-hosts/{database_host}/databases/sizes'),
+    ('GET', '/api/admin/database-hosts/{database_host}/version'),
+    ('GET', '/api/admin/egg-repositories/counts'),
+    ('GET', '/api/admin/egg-repositories/eggs'),
+    ('POST', '/api/admin/egg-repositories/ssh-host-keys'),
+    ('GET', '/api/admin/eggs'),
+    ('GET', '/api/admin/eggs/counts'),
+    ('GET', '/api/admin/locations/counts'),
+    ('GET', '/api/admin/nests/counts'),
+    ('POST', '/api/admin/nodes/{node}/backups/retry-failed-deletions'),
+    ('GET', '/api/admin/nodes/{node}/upgrade'),
+    ('POST', '/api/admin/nodes/{node}/upgrade'),
+    ('GET', '/api/admin/roles/counts'),
+    ('POST', '/api/admin/servers/{server}/allocations/reassign'),
+    ('POST', '/api/admin/servers/{server}/backups/retry-failed-deletions'),
+    ('GET', '/api/admin/servers/{server}/logs/crashes'),
+    ('DELETE', '/api/admin/servers/{server}/logs/crashes/{crash}'),
+    ('GET', '/api/admin/servers/{server}/logs/crashes/{crash}'),
+    ('GET', '/api/admin/system-backup-policies/latest-runs'),
+    ('POST', '/api/admin/system-backup-policies/{system_backup_policy}/backups/retry-failed-deletions'),
+    ('GET', '/api/admin/system-backup-policies/{system_backup_policy}/runs'),
+    ('GET', '/api/admin/system-backup-policies/{system_backup_policy}/runs/{run}'),
+    ('POST', '/api/admin/system-backup-policies/{system_backup_policy}/runs/{run}/cancel'),
+    ('GET', '/api/admin/system-backup-policies/{system_backup_policy}/runs/{run}/targets'),
+    ('GET', '/api/admin/system/health/proxies'),
+    ('GET', '/api/client/account/oauth-links/providers'),
+    ('GET', '/api/client/servers/{server}/databases/hosts/{database_host}'),
+    ('GET', '/api/client/servers/{server}/databases/hosts/{database_host}/sizes'),
+    ('POST', '/api/client/servers/{server}/files/ignore-matches'),
+    ('DELETE', '/api/client/servers/{server}/files/trash'),
+    ('GET', '/api/client/servers/{server}/files/trash'),
+    ('POST', '/api/client/servers/{server}/files/trash/restore'),
+    ('GET', '/api/client/servers/{server}/files/trash/{entry}'),
+    ('POST', '/api/client/servers/{server}/files/trash/{entry}/restore'),
+    ('POST', '/api/client/servers/{server}/files/trash/{entry}/return'),
+    ('GET', '/api/client/servers/{server}/logs/crashes'),
+    ('DELETE', '/api/client/servers/{server}/logs/crashes/{crash}'),
+    ('GET', '/api/client/servers/{server}/logs/crashes/{crash}'),
+    ('GET', '/api/client/servers/{server}/resources/history'),
+    ('GET', '/api/client/servers/{server}/settings/timezone'),
+    ('PUT', '/api/client/servers/{server}/settings/trash'),
+    ('GET', '/api/icons'),
+    ('GET', '/api/timezones'),
+}
+
 # game-specific panel extensions wrapped by SDK extension packages (none at the moment)
 WRAPPED_BY_EXTENSIONS = set()
 
@@ -51,14 +104,22 @@ def test_every_endpoint_is_wrapped(panel, fake):
         scenario(panel)
 
     spec = {(method, template) for _, method, _, template, _ in fake.endpoints}
-    missing = sorted(spec - fake.hit - NOT_WRAPPED - WRAPPED_BY_EXTENSIONS)
+    missing = sorted(spec - fake.hit - NOT_WRAPPED - NOT_WRAPPED_YET - WRAPPED_BY_EXTENSIONS)
     assert not missing, 'Endpoints not wrapped by CalagoAPI:\n' + '\n'.join(f'{m} {p}' for m, p in missing)
 
 
 def test_not_wrapped_list_is_current(fake):
     spec = {(method, template) for _, method, _, template, _ in fake.endpoints}
-    stale = (NOT_WRAPPED | WRAPPED_BY_EXTENSIONS) - spec
-    assert not stale, f'Remove these from NOT_WRAPPED / WRAPPED_BY_EXTENSIONS, they left the spec: {sorted(stale)}'
+    stale = (NOT_WRAPPED | NOT_WRAPPED_YET | WRAPPED_BY_EXTENSIONS) - spec
+    assert not stale, f'Remove these from the lists above, they left the spec: {sorted(stale)}'
+
+
+def test_wrapped_endpoints_leave_the_todo_list(panel, fake):
+    exerciseAll(panel, fake)
+    for scenario in SCENARIOS:
+        scenario(panel)
+    done = fake.hit & NOT_WRAPPED_YET
+    assert not done, f'Remove these from NOT_WRAPPED_YET, they are wrapped now: {sorted(done)}'
 
 
 def test_core_does_not_call_extension_endpoints(panel, fake):

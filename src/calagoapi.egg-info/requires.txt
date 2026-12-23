@@ -1,5 +1,0 @@
-requests
-websockets>=13
-
-[dev]
-pytest
